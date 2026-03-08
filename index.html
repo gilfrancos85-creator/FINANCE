@@ -1,0 +1,901 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>TASKR</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Space+Mono:wght@400;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --bg: #050507;
+        --surface: #0d0d12;
+        --surface2: #13131a;
+        --border: rgba(255, 255, 255, 0.07);
+        --accent: #00f5a0;
+        --accent2: #f500c8;
+        --accent3: #5b6af5;
+        --text: #e8e8f0;
+        --muted: #55556a;
+        --danger: #ff3d71;
+      }
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      body {
+        background: var(--bg);
+        color: var(--text);
+        font-family: "Syne", sans-serif;
+        min-height: 100vh;
+      }
+
+      /* Grid background */
+      body::before {
+        content: "";
+        position: fixed;
+        inset: 0;
+        background-image:
+          linear-gradient(rgba(0, 245, 160, 0.025) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(0, 245, 160, 0.025) 1px, transparent 1px);
+        background-size: 40px 40px;
+        pointer-events: none;
+        z-index: 0;
+      }
+
+      /* Ambient blobs */
+      .blob {
+        position: fixed;
+        border-radius: 50%;
+        filter: blur(130px);
+        pointer-events: none;
+        z-index: 0;
+        opacity: 0.14;
+      }
+      .blob-a {
+        width: 520px;
+        height: 520px;
+        background: var(--accent3);
+        top: -120px;
+        right: -100px;
+      }
+      .blob-b {
+        width: 420px;
+        height: 420px;
+        background: var(--accent);
+        bottom: -80px;
+        left: -80px;
+      }
+      .blob-c {
+        width: 260px;
+        height: 260px;
+        background: var(--accent2);
+        bottom: 25%;
+        right: 18%;
+      }
+
+      /* ─── Layout ─────────────────────────────── */
+      .layout {
+        position: relative;
+        z-index: 1;
+        display: grid;
+        grid-template-columns: 260px 1fr;
+        min-height: 100vh;
+      }
+
+      /* ─── Sidebar ─────────────────────────────── */
+      .sidebar {
+        background: var(--surface);
+        border-right: 1px solid var(--border);
+        padding: 32px 22px;
+        display: flex;
+        flex-direction: column;
+        gap: 36px;
+        position: sticky;
+        top: 0;
+        height: 100vh;
+        overflow-y: auto;
+      }
+
+      .logo {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .logo-icon {
+        width: 36px;
+        height: 36px;
+        background: var(--accent);
+        border-radius: 8px;
+        display: grid;
+        place-items: center;
+        font-family: "Space Mono", monospace;
+        font-size: 14px;
+        font-weight: 700;
+        color: #000;
+      }
+      .logo-name {
+        font-size: 20px;
+        font-weight: 800;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+      }
+      .logo-name span {
+        color: var(--accent);
+      }
+
+      .nav-label {
+        font-family: "Space Mono", monospace;
+        font-size: 10px;
+        letter-spacing: 0.2em;
+        color: var(--muted);
+        text-transform: uppercase;
+        margin-bottom: 10px;
+      }
+
+      .nav-item {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 10px 12px;
+        border-radius: 8px;
+        color: var(--muted);
+        font-size: 14px;
+        font-weight: 600;
+        letter-spacing: 0.02em;
+        margin-bottom: 2px;
+        cursor: pointer;
+        transition: all 0.2s;
+        text-decoration: none;
+      }
+      .nav-item:hover {
+        background: var(--surface2);
+        color: var(--text);
+      }
+      .nav-item.active {
+        background: rgba(0, 245, 160, 0.08);
+        color: var(--accent);
+        border: 1px solid rgba(0, 245, 160, 0.15);
+      }
+      .nav-icon {
+        font-size: 15px;
+        width: 20px;
+        text-align: center;
+      }
+      .nav-count {
+        margin-left: auto;
+        background: rgba(0, 245, 160, 0.12);
+        color: var(--accent);
+        font-family: "Space Mono", monospace;
+        font-size: 10px;
+        padding: 2px 8px;
+        border-radius: 20px;
+      }
+
+      .project-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        min-width: 8px;
+      }
+
+      .sidebar-footer {
+        margin-top: auto;
+        background: var(--surface2);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 16px;
+      }
+      .progress-row {
+        display: flex;
+        justify-content: space-between;
+        font-size: 12px;
+        color: var(--muted);
+        margin-bottom: 10px;
+      }
+      .progress-row span:last-child {
+        font-family: "Space Mono", monospace;
+        color: var(--accent);
+      }
+      .progress-track {
+        height: 4px;
+        background: var(--border);
+        border-radius: 4px;
+        overflow: hidden;
+      }
+      .progress-fill {
+        height: 100%;
+        width: 0%;
+        background: linear-gradient(90deg, var(--accent), var(--accent3));
+        border-radius: 4px;
+        box-shadow: 0 0 8px var(--accent);
+      }
+
+      /* ─── Main ────────────────────────────────── */
+      .main {
+        padding: 40px 48px;
+        display: flex;
+        flex-direction: column;
+        gap: 36px;
+        overflow-y: auto;
+      }
+
+      /* Header */
+      .topbar {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+      }
+      .topbar-eyebrow {
+        font-family: "Space Mono", monospace;
+        font-size: 11px;
+        letter-spacing: 0.2em;
+        color: var(--muted);
+        text-transform: uppercase;
+        margin-bottom: 6px;
+      }
+      .topbar-title {
+        font-size: 42px;
+        font-weight: 800;
+        line-height: 1;
+        letter-spacing: -0.02em;
+      }
+      .topbar-title em {
+        font-style: normal;
+        -webkit-text-stroke: 1px var(--text);
+        color: transparent;
+      }
+      .topbar-date {
+        font-family: "Space Mono", monospace;
+        font-size: 11px;
+        color: var(--muted);
+        margin-top: 8px;
+      }
+
+      .btn-primary {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        background: var(--accent);
+        color: #000;
+        border: none;
+        border-radius: 10px;
+        padding: 14px 22px;
+        font-family: "Syne", sans-serif;
+        font-size: 14px;
+        font-weight: 700;
+        cursor: pointer;
+        letter-spacing: 0.05em;
+        transition:
+          transform 0.2s,
+          box-shadow 0.2s;
+        box-shadow: 0 0 24px rgba(0, 245, 160, 0.25);
+        text-decoration: none;
+        white-space: nowrap;
+      }
+      .btn-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 0 38px rgba(0, 245, 160, 0.4);
+      }
+
+      /* Stats */
+      .stats {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 14px;
+      }
+      .stat {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 20px;
+        position: relative;
+        overflow: hidden;
+        transition:
+          border-color 0.2s,
+          transform 0.2s;
+      }
+      .stat:hover {
+        border-color: rgba(255, 255, 255, 0.12);
+        transform: translateY(-2px);
+      }
+      .stat::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 2px;
+      }
+      .stat:nth-child(1)::before {
+        background: var(--accent);
+        box-shadow: 0 0 8px var(--accent);
+      }
+      .stat:nth-child(2)::before {
+        background: var(--accent3);
+        box-shadow: 0 0 8px var(--accent3);
+      }
+      .stat:nth-child(3)::before {
+        background: var(--accent2);
+        box-shadow: 0 0 8px var(--accent2);
+      }
+      .stat:nth-child(4)::before {
+        background: var(--danger);
+        box-shadow: 0 0 8px var(--danger);
+      }
+      .stat-lbl {
+        font-family: "Space Mono", monospace;
+        font-size: 10px;
+        letter-spacing: 0.15em;
+        text-transform: uppercase;
+        color: var(--muted);
+        margin-bottom: 10px;
+      }
+      .stat-val {
+        font-size: 38px;
+        font-weight: 800;
+        line-height: 1;
+        letter-spacing: -0.03em;
+      }
+      .stat:nth-child(1) .stat-val {
+        color: var(--accent);
+      }
+      .stat:nth-child(2) .stat-val {
+        color: var(--accent3);
+      }
+      .stat:nth-child(3) .stat-val {
+        color: var(--accent2);
+      }
+      .stat:nth-child(4) .stat-val {
+        color: var(--danger);
+      }
+      .stat-sub {
+        font-size: 11px;
+        color: var(--muted);
+        margin-top: 6px;
+      }
+
+      /* Section */
+      .section-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 16px;
+      }
+      .section-ttl {
+        font-size: 18px;
+        font-weight: 700;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .section-ttl::before {
+        content: "";
+        width: 4px;
+        height: 18px;
+        background: var(--accent);
+        border-radius: 4px;
+        box-shadow: 0 0 8px var(--accent);
+      }
+      .filters {
+        display: flex;
+        gap: 6px;
+      }
+      .filter {
+        background: transparent;
+        border: 1px solid var(--border);
+        color: var(--muted);
+        padding: 5px 14px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-family: "Space Mono", monospace;
+        cursor: pointer;
+        transition: all 0.2s;
+        text-decoration: none;
+      }
+      .filter:hover,
+      .filter.active {
+        border-color: var(--accent);
+        color: var(--accent);
+        background: rgba(0, 245, 160, 0.07);
+      }
+
+      /* Task list */
+      .task-list {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      /* ── Form row (add new task inline) ── */
+      .task-form {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        background: var(--surface);
+        border: 1px dashed rgba(0, 245, 160, 0.25);
+        border-radius: 12px;
+        padding: 14px 18px;
+        transition: border-color 0.2s;
+      }
+      .task-form:focus-within {
+        border-color: var(--accent);
+      }
+
+      .task-form .form-check {
+        width: 22px;
+        height: 22px;
+        min-width: 22px;
+        border: 2px solid var(--border);
+        border-radius: 6px;
+        opacity: 0.3;
+      }
+      .task-form input[type="text"] {
+        flex: 1;
+        background: transparent;
+        border: none;
+        outline: none;
+        color: var(--text);
+        font-family: "Syne", sans-serif;
+        font-size: 15px;
+        font-weight: 600;
+        /* placeholder-color: var(--muted); */
+      }
+      .task-form input[type="text"]::placeholder {
+        color: var(--muted);
+        font-weight: 400;
+      }
+
+      .task-form select,
+      .task-form input[type="date"] {
+        background: var(--surface2);
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        color: var(--muted);
+        font-family: "Space Mono", monospace;
+        font-size: 11px;
+        padding: 6px 10px;
+        outline: none;
+        cursor: pointer;
+        transition:
+          border-color 0.2s,
+          color 0.2s;
+        appearance: none;
+      }
+      .task-form select:focus,
+      .task-form input[type="date"]:focus {
+        border-color: var(--accent);
+        color: var(--text);
+      }
+      .task-form .btn-add {
+        background: rgba(0, 245, 160, 0.1);
+        border: 1px solid rgba(0, 245, 160, 0.2);
+        color: var(--accent);
+        font-family: "Space Mono", monospace;
+        font-size: 12px;
+        padding: 7px 16px;
+        border-radius: 8px;
+        cursor: pointer;
+        transition: all 0.2s;
+        white-space: nowrap;
+      }
+      .task-form .btn-add:hover {
+        background: rgba(0, 245, 160, 0.18);
+        border-color: var(--accent);
+      }
+
+      /* ── Task card ── */
+      .task-card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 16px 20px;
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        transition:
+          border-color 0.2s,
+          transform 0.2s,
+          background 0.2s;
+      }
+      .task-card:hover {
+        border-color: rgba(255, 255, 255, 0.11);
+        background: var(--surface2);
+        transform: translateX(4px);
+      }
+
+      /* Checkbox */
+      .check {
+        width: 22px;
+        height: 22px;
+        min-width: 22px;
+        border: 2px solid var(--border);
+        border-radius: 6px;
+        cursor: pointer;
+        appearance: none;
+        -webkit-appearance: none;
+        transition: all 0.2s;
+        position: relative;
+      }
+      .check:checked {
+        background: var(--accent);
+        border-color: var(--accent);
+        box-shadow: 0 0 10px rgba(0, 245, 160, 0.35);
+      }
+      .check:checked::after {
+        content: "✓";
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        color: #000;
+        font-size: 12px;
+        font-weight: 700;
+      }
+      .check:hover {
+        border-color: var(--accent);
+      }
+
+      .task-info {
+        flex: 1;
+        min-width: 0;
+      }
+      .task-title {
+        font-size: 15px;
+        font-weight: 600;
+        margin-bottom: 5px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .task-meta {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-family: "Space Mono", monospace;
+        font-size: 11px;
+        color: var(--muted);
+      }
+      .sep {
+        width: 3px;
+        height: 3px;
+        background: var(--muted);
+        border-radius: 50%;
+        opacity: 0.4;
+      }
+
+      /* Tags */
+      .tag {
+        font-size: 10px;
+        padding: 2px 10px;
+        border-radius: 20px;
+        border: 1px solid;
+        letter-spacing: 0.05em;
+        font-family: "Space Mono", monospace;
+      }
+      .tag-design {
+        color: var(--accent2);
+        border-color: rgba(245, 0, 200, 0.3);
+        background: rgba(245, 0, 200, 0.07);
+      }
+      .tag-dev {
+        color: var(--accent3);
+        border-color: rgba(91, 106, 245, 0.3);
+        background: rgba(91, 106, 245, 0.07);
+      }
+      .tag-marketing {
+        color: var(--accent);
+        border-color: rgba(0, 245, 160, 0.3);
+        background: rgba(0, 245, 160, 0.07);
+      }
+      .tag-urgent {
+        color: var(--danger);
+        border-color: rgba(255, 61, 113, 0.3);
+        background: rgba(255, 61, 113, 0.07);
+      }
+      .tag-data {
+        color: #f5c800;
+        border-color: rgba(245, 200, 0, 0.3);
+        background: rgba(245, 200, 0, 0.07);
+      }
+
+      /* Priority dot */
+      .dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        min-width: 8px;
+      }
+      .dot-high {
+        background: var(--danger);
+        box-shadow: 0 0 6px var(--danger);
+      }
+      .dot-med {
+        background: #f5c800;
+        box-shadow: 0 0 6px #f5c800;
+      }
+      .dot-low {
+        background: var(--accent3);
+        box-shadow: 0 0 6px var(--accent3);
+      }
+
+      /* Action buttons */
+      .task-actions {
+        display: flex;
+        gap: 8px;
+        opacity: 0;
+        transition: opacity 0.2s;
+      }
+      .task-card:hover .task-actions {
+        opacity: 1;
+      }
+      .icon-btn {
+        width: 30px;
+        height: 30px;
+        background: transparent;
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        color: var(--muted);
+        display: grid;
+        place-items: center;
+        font-size: 13px;
+        cursor: pointer;
+        transition: all 0.2s;
+      }
+      .icon-btn:hover {
+        border-color: var(--danger);
+        color: var(--danger);
+        background: rgba(255, 61, 113, 0.07);
+      }
+      .icon-btn.edit:hover {
+        border-color: var(--accent3);
+        color: var(--accent3);
+        background: rgba(91, 106, 245, 0.07);
+      }
+
+      /* Empty state */
+      .empty {
+        text-align: center;
+        padding: 48px 24px;
+        border: 1px dashed var(--border);
+        border-radius: 14px;
+      }
+      .empty-icon {
+        font-size: 32px;
+        margin-bottom: 12px;
+        opacity: 0.3;
+      }
+      .empty-text {
+        color: var(--muted);
+        font-size: 14px;
+      }
+      .empty-sub {
+        color: var(--muted);
+        font-size: 12px;
+        font-family: "Space Mono", monospace;
+        margin-top: 4px;
+        opacity: 0.6;
+      }
+
+      /* Scrollbar */
+      ::-webkit-scrollbar {
+        width: 4px;
+      }
+      ::-webkit-scrollbar-track {
+        background: transparent;
+      }
+      ::-webkit-scrollbar-thumb {
+        background: var(--border);
+        border-radius: 4px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="blob blob-a"></div>
+    <div class="blob blob-b"></div>
+    <div class="blob blob-c"></div>
+
+    <div class="layout">
+      <!-- ═══ SIDEBAR ════════════════════════════════ -->
+      <aside class="sidebar">
+        <div class="logo">
+          <div class="logo-icon">T</div>
+          <div class="logo-name">Task<span>r</span></div>
+        </div>
+
+        <nav>
+          <div class="nav-label">Navigation</div>
+          <a href="#" class="nav-item active">
+            <span class="nav-icon">⬡</span>
+            Tableau de bord
+            <span class="nav-count">0</span>
+          </a>
+          <a href="#" class="nav-item">
+            <span class="nav-icon">◷</span>
+            Aujourd'hui
+          </a>
+          <a href="#" class="nav-item">
+            <span class="nav-icon">◈</span>
+            Cette semaine
+          </a>
+          <a href="#" class="nav-item">
+            <span class="nav-icon">✦</span>
+            Favoris
+          </a>
+        </nav>
+
+        <div>
+          <div class="nav-label">Projets</div>
+          <a href="#" class="nav-item">
+            <span
+              class="project-dot"
+              style="
+                background: var(--accent3);
+                box-shadow: 0 0 6px var(--accent3);
+              "
+            ></span>
+            Développement
+          </a>
+          <a href="#" class="nav-item">
+            <span
+              class="project-dot"
+              style="
+                background: var(--accent2);
+                box-shadow: 0 0 6px var(--accent2);
+              "
+            ></span>
+            Design
+          </a>
+          <a href="#" class="nav-item">
+            <span
+              class="project-dot"
+              style="
+                background: var(--accent);
+                box-shadow: 0 0 6px var(--accent);
+              "
+            ></span>
+            Marketing
+          </a>
+          <a href="#" class="nav-item">
+            <span
+              class="project-dot"
+              style="background: #f5c800; box-shadow: 0 0 6px #f5c800"
+            ></span>
+            Data
+          </a>
+        </div>
+
+        <div class="sidebar-footer">
+          <div class="progress-row">
+            <span>Tâches complètes</span>
+            <span>0 / 0</span>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill"></div>
+          </div>
+        </div>
+      </aside>
+
+      <!-- ═══ MAIN ════════════════════════════════════ -->
+      <main class="main">
+        <!-- Topbar -->
+        <header class="topbar">
+          <div>
+            <div class="topbar-eyebrow">// Mission Control</div>
+            <h1 class="topbar-title">Mes <em>Tâches</em></h1>
+            <div class="topbar-date">Jeudi 26 Février 2026</div>
+          </div>
+          <a href="#task-input" class="btn-primary">+ Nouvelle tâche</a>
+        </header>
+
+        <!-- Stats -->
+        <div class="stats">
+          <div class="stat">
+            <div class="stat-lbl">Total</div>
+            <div class="stat-val">0</div>
+            <div class="stat-sub">tâches créées</div>
+          </div>
+          <div class="stat">
+            <div class="stat-lbl">En cours</div>
+            <div class="stat-val">0</div>
+            <div class="stat-sub">en progression</div>
+          </div>
+          <div class="stat">
+            <div class="stat-lbl">Terminées</div>
+            <div class="stat-val">0</div>
+            <div class="stat-sub">complétées</div>
+          </div>
+          <div class="stat">
+            <div class="stat-lbl">Urgentes</div>
+            <div class="stat-val">0</div>
+            <div class="stat-sub">haute priorité</div>
+          </div>
+        </div>
+
+        <!-- Task section -->
+        <div>
+          <div class="section-head">
+            <div class="section-ttl">Liste des tâches</div>
+            <div class="filters">
+              <a href="#" class="filter active">Tout</a>
+              <a href="#" class="filter">En cours</a>
+              <a href="#" class="filter">Terminé</a>
+            </div>
+          </div>
+
+          <div class="task-list">
+            <!-- ── Formulaire d'ajout inline ── -->
+            <form
+              class="task-form"
+              id="task-input"
+              action="#"
+              autocomplete="off"
+            >
+              <div class="form-check"></div>
+              <input
+                type="text"
+                name="task"
+                class="task-input"
+                placeholder="Ajouter une tâche… ex : Concevoir la landing page"
+                required
+              />
+              <select name="tag" class="tag">
+                <option value="dev">Dev</option>
+                <option value="design">Design</option>
+                <option value="marketing">Marketing</option>
+                <option value="data">Data</option>
+                <option value="urgent">Urgent</option>
+              </select>
+              <select name="priority" class="priority">
+                <option value="high">🔴 Haute</option>
+                <option value="med">🟡 Moyenne</option>
+                <option value="low">🔵 Basse</option>
+              </select>
+              <input type="date" name="due" class="date" />
+              <button type="submit" class="btn-add" onclick="add()">
+                Ajouter →
+              </button>
+            </form>
+
+            <!-- ── État vide ── -->
+            <div class="empty">
+              <div class="empty-icon">◫</div>
+              <div class="empty-text">Aucune tâche pour le moment</div>
+              <div class="empty-sub">
+                Utilisez le formulaire ci-dessus pour commencer
+              </div>
+            </div>
+
+            <!-- ── Exemple de tâche (structure de référence pour le dev) ── -->
+            <!--
+            <div class="task-card">
+              <input class="check" type="checkbox">
+              <div class="task-info">
+                <div class="task-title">Titre de la tâche ici</div>
+                <div class="task-meta">
+                  <div class="dot dot-high"></div>
+                  <span>28 fév.</span>
+                  <div class="sep"></div>
+                  <span class="tag tag-design">Design</span>
+                </div>
+              </div>
+              <div class="task-actions">
+                <button class="icon-btn edit" title="Modifier">✎</button>
+                <button class="icon-btn" title="Supprimer">✕</button>
+              </div>
+            </div>
+            -->
+          </div>
+        </div>
+      </main>
+    </div>
+  </body>
+  <script src="script.js"></script>
+</html>

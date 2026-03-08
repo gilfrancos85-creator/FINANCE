@@ -1,0 +1,829 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Mon Budget Personnel</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      /* ═══════════════════════════════
+       Variables & Reset
+    ═══════════════════════════════ */
+      :root {
+        --bg: #0e1117;
+        --surface: #161b27;
+        --surface-2: #1e2535;
+        --border: rgba(255, 255, 255, 0.07);
+        --text: #e8eaf0;
+        --text-muted: #6b7590;
+        --green: #2dd4a0;
+        --green-dim: rgba(45, 212, 160, 0.12);
+        --red: #f06a6a;
+        --red-dim: rgba(240, 106, 106, 0.12);
+        --accent: #4f8ef7;
+        --accent-dim: rgba(79, 142, 247, 0.12);
+        --radius: 14px;
+        --radius-sm: 8px;
+      }
+
+      *,
+      *::before,
+      *::after {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: "DM Sans", sans-serif;
+        background: var(--bg);
+        color: var(--text);
+        min-height: 100vh;
+        padding: 32px 20px 60px;
+        /* Subtle grid pattern */
+        background-image:
+          linear-gradient(rgba(79, 142, 247, 0.03) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(79, 142, 247, 0.03) 1px, transparent 1px);
+        background-size: 40px 40px;
+      }
+
+      /* ═══════════════════════════════
+       Layout
+    ═══════════════════════════════ */
+      .wrapper {
+        max-width: 740px;
+        margin: 0 auto;
+        display: flex;
+        flex-direction: column;
+        gap: 24px;
+        animation: fadeUp 0.5s ease both;
+      }
+
+      @keyframes fadeUp {
+        from {
+          opacity: 0;
+          transform: translateY(18px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      /* ═══════════════════════════════
+       Header
+    ═══════════════════════════════ */
+      .app-header {
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+        padding-bottom: 8px;
+        border-bottom: 1px solid var(--border);
+      }
+
+      .app-header h1 {
+        font-family: "DM Serif Display", serif;
+        font-size: 2.1rem;
+        letter-spacing: -0.5px;
+        color: var(--text);
+      }
+
+      .app-header h1 span {
+        color: var(--accent);
+        font-style: italic;
+      }
+
+      .header-date {
+        font-size: 0.82rem;
+        color: var(--text-muted);
+        font-weight: 300;
+        padding-bottom: 4px;
+      }
+
+      /* ═══════════════════════════════
+       Solde Cards (row of 3)
+    ═══════════════════════════════ */
+      .cards-row {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 16px;
+      }
+
+      .card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 22px 20px;
+        position: relative;
+        overflow: hidden;
+        transition:
+          transform 0.2s,
+          box-shadow 0.2s;
+      }
+
+      .card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+      }
+
+      /* Decorative glow blob */
+      .card::before {
+        content: "";
+        position: absolute;
+        width: 80px;
+        height: 80px;
+        border-radius: 50%;
+        top: -20px;
+        right: -20px;
+        filter: blur(30px);
+        opacity: 0.4;
+      }
+
+      .card-solde::before {
+        background: var(--accent);
+      }
+      .card-revenus::before {
+        background: var(--green);
+      }
+      .card-depenses::before {
+        background: var(--red);
+      }
+
+      .card-label {
+        font-size: 0.75rem;
+        font-weight: 500;
+        text-transform: uppercase;
+        letter-spacing: 1.5px;
+        color: var(--text-muted);
+        margin-bottom: 12px;
+      }
+
+      .card-amount {
+        font-family: "DM Serif Display", serif;
+        font-size: 1.9rem;
+        letter-spacing: -1px;
+      }
+
+      .card-solde .card-amount {
+        color: var(--text);
+      }
+      .card-revenus .card-amount {
+        color: var(--green);
+      }
+      .card-depenses .card-amount {
+        color: var(--red);
+      }
+
+      .card-icon {
+        position: absolute;
+        bottom: 14px;
+        right: 18px;
+        font-size: 1.4rem;
+        opacity: 0.3;
+      }
+
+      /* ═══════════════════════════════
+       Formulaire
+    ═══════════════════════════════ */
+      .form-card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 28px;
+      }
+
+      .form-card h2 {
+        font-family: "DM Serif Display", serif;
+        font-size: 1.2rem;
+        margin-bottom: 22px;
+        color: var(--text);
+      }
+
+      .form-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 14px;
+      }
+
+      .form-grid .full-width {
+        grid-column: 1 / -1;
+      }
+
+      .field {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+
+      .field label {
+        font-size: 0.78rem;
+        font-weight: 500;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        color: var(--text-muted);
+      }
+
+      .field input,
+      .field select {
+        background: var(--surface-2);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-sm);
+        color: var(--text);
+        font-family: "DM Sans", sans-serif;
+        font-size: 0.95rem;
+        padding: 12px 14px;
+        outline: none;
+        transition:
+          border-color 0.2s,
+          box-shadow 0.2s;
+      }
+
+      .field input::placeholder {
+        color: var(--text-muted);
+      }
+
+      .field input:focus,
+      .field select:focus {
+        border-color: var(--accent);
+        box-shadow: 0 0 0 3px rgba(79, 142, 247, 0.15);
+      }
+
+      /* Type toggle buttons */
+      .type-toggle {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+      }
+
+      .toggle-btn {
+        padding: 12px;
+        border: 1.5px solid var(--border);
+        border-radius: var(--radius-sm);
+        background: var(--surface-2);
+        color: var(--text-muted);
+        font-family: "DM Sans", sans-serif;
+        font-size: 0.9rem;
+        font-weight: 500;
+        cursor: pointer;
+        transition: all 0.2s;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+      }
+
+      .toggle-btn:hover {
+        border-color: currentColor;
+      }
+
+      .toggle-btn.revenu {
+        color: var(--green);
+      }
+
+      .toggle-btn.revenu.active {
+        background: var(--green-dim);
+        border-color: var(--green);
+        box-shadow: 0 0 16px rgba(45, 212, 160, 0.1);
+      }
+
+      .toggle-btn.depense {
+        color: var(--red);
+      }
+
+      .toggle-btn.depense.active {
+        background: var(--red-dim);
+        border-color: var(--red);
+        box-shadow: 0 0 16px rgba(240, 106, 106, 0.1);
+      }
+
+      /* Submit button */
+      .btn-submit {
+        width: 100%;
+        padding: 14px;
+        background: var(--accent);
+        color: #fff;
+        border: none;
+        border-radius: var(--radius-sm);
+        font-family: "DM Sans", sans-serif;
+        font-size: 0.95rem;
+        font-weight: 600;
+        cursor: pointer;
+        letter-spacing: 0.3px;
+        transition:
+          background 0.2s,
+          transform 0.15s,
+          box-shadow 0.2s;
+      }
+
+      .btn-submit:hover {
+        background: #3a7af0;
+        box-shadow: 0 6px 20px rgba(79, 142, 247, 0.35);
+        transform: translateY(-1px);
+      }
+
+      .btn-submit:active {
+        transform: translateY(0);
+      }
+
+      /* ═══════════════════════════════
+       Liste des transactions
+    ═══════════════════════════════ */
+      .list-card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        overflow: hidden;
+      }
+
+      .list-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 20px 24px;
+        border-bottom: 1px solid var(--border);
+      }
+
+      .list-header h2 {
+        font-family: "DM Serif Display", serif;
+        font-size: 1.2rem;
+      }
+
+      .list-header .badge {
+        background: var(--accent-dim);
+        color: var(--accent);
+        padding: 3px 12px;
+        border-radius: 20px;
+        font-size: 0.78rem;
+        font-weight: 600;
+      }
+
+      /* Filters */
+      .list-filters {
+        display: flex;
+        gap: 8px;
+        padding: 14px 24px;
+        border-bottom: 1px solid var(--border);
+      }
+
+      .filter-btn {
+        padding: 5px 14px;
+        border-radius: 20px;
+        border: 1px solid var(--border);
+        background: transparent;
+        color: var(--text-muted);
+        font-family: "DM Sans", sans-serif;
+        font-size: 0.8rem;
+        cursor: pointer;
+        transition: all 0.2s;
+      }
+
+      .filter-btn:hover,
+      .filter-btn.active {
+        background: var(--surface-2);
+        color: var(--text);
+        border-color: var(--text-muted);
+      }
+
+      /* Transaction items */
+      .transaction-list {
+        list-style: none;
+      }
+
+      .transaction-item {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        padding: 16px 24px;
+        border-bottom: 1px solid var(--border);
+        transition: background 0.15s;
+      }
+
+      .transaction-item:last-child {
+        border-bottom: none;
+      }
+      .transaction-item:hover {
+        background: var(--surface-2);
+      }
+
+      .t-icon {
+        width: 40px;
+        height: 40px;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.1rem;
+        flex-shrink: 0;
+      }
+
+      .t-icon.revenu {
+        background: var(--green-dim);
+      }
+      .t-icon.depense {
+        background: var(--red-dim);
+      }
+
+      .t-info {
+        flex: 1;
+      }
+
+      .t-desc {
+        font-weight: 500;
+        font-size: 0.95rem;
+        color: var(--text);
+        margin-bottom: 2px;
+      }
+
+      .t-date {
+        font-size: 0.75rem;
+        color: var(--text-muted);
+      }
+
+      .t-amount {
+        font-family: "DM Serif Display", serif;
+        font-size: 1.1rem;
+        font-weight: 600;
+        letter-spacing: -0.3px;
+      }
+
+      .t-amount.revenu {
+        color: var(--green);
+      }
+      .t-amount.depense {
+        color: var(--red);
+      }
+
+      .t-delete {
+        width: 28px;
+        height: 28px;
+        border-radius: 7px;
+        border: 1px solid var(--border);
+        background: transparent;
+        color: var(--text-muted);
+        cursor: pointer;
+        font-size: 0.85rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.2s;
+        opacity: 0;
+      }
+
+      .transaction-item:hover .t-delete {
+        opacity: 1;
+      }
+
+      .t-delete:hover {
+        background: var(--red-dim);
+        border-color: var(--red);
+        color: var(--red);
+      }
+
+      /* Empty state */
+      .empty-state {
+        padding: 50px 24px;
+        text-align: center;
+        color: var(--text-muted);
+      }
+
+      .empty-state .empty-icon {
+        font-size: 2.5rem;
+        display: block;
+        margin-bottom: 12px;
+      }
+      .empty-state p {
+        font-size: 0.9rem;
+        line-height: 1.6;
+      }
+
+      /* ═══════════════════════════════
+       Responsive
+    ═══════════════════════════════ */
+      @media (max-width: 560px) {
+        .cards-row {
+          grid-template-columns: 1fr;
+        }
+        .form-grid {
+          grid-template-columns: 1fr;
+        }
+        .form-grid .full-width {
+          grid-column: 1;
+        }
+        .app-header {
+          flex-direction: column;
+          align-items: flex-start;
+          gap: 4px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrapper">
+      <!-- ── Header ── -->
+      <header class="app-header">
+        <h1>Mon <span>Budget</span></h1>
+        <span class="header-date">Février 2026</span>
+      </header>
+
+      <!-- ── Cards Solde ── -->
+      <div class="cards-row">
+        <div class="card card-solde">
+          <div class="card-label">Solde actuel</div>
+          <div class="card-amount" id="solde">0.00 €</div>
+          <span class="card-icon">💳</span>
+        </div>
+        <div class="card card-revenus">
+          <div class="card-label">Total revenus</div>
+          <div class="card-amount" id="total-revenus">+2 800,00 €</div>
+          <span class="card-icon">📈</span>
+        </div>
+        <div class="card card-depenses">
+          <div class="card-label">Total dépenses</div>
+          <div class="card-amount" id="total-depenses">-0 €</div>
+          <span class="card-icon">📉</span>
+        </div>
+      </div>
+
+      <!-- ── Formulaire ── -->
+      <div class="form-card">
+        <h2>Ajouter une transaction</h2>
+        <form id="formTransaction">
+          <div class="form-grid">
+            <!-- Description -->
+            <div class="field full-width">
+              <label for="description">Description</label>
+              <input
+                type="text"
+                id="description"
+                placeholder="ex : Loyer, Salaire, Courses…"
+                required
+              />
+            </div>
+
+            <!-- Montant -->
+            <div class="field full-width">
+              <label for="montant">Montant (€)</label>
+              <input
+                type="number"
+                id="montant"
+                placeholder="0.00"
+                step="0.01"
+                min="0"
+                required
+              />
+            </div>
+
+            <!-- Type : Revenu / Dépense -->
+            <div class="field full-width">
+              <label>Type de transaction</label>
+              <div class="type-toggle">
+                <button
+                  type="button"
+                  class="toggle-btn revenu active"
+                  id="btnRevenu"
+                  onclick="typetransac('revenu')"
+                >
+                  Revenu
+                </button>
+                <button
+                  type="button"
+                  class="toggle-btn depense"
+                  id="btnDepense"
+                  onclick="typetransac('depense')"
+                >
+                  Dépense
+                </button>
+              </div>
+              <input type="text" id="type" class="view-type" />
+            </div>
+
+            <!-- Bouton submit -->
+            <div class="field full-width">
+              <button type="submit" class="btn-submit" onclick="add(event)">
+                Ajouter la transaction
+              </button>
+            </div>
+          </div>
+        </form>
+      </div>
+
+      <!-- ── Liste des transactions ── -->
+      <div class="list-card">
+        <div class="list-header" onload="nombretransac()">
+          <h2>Historique</h2>
+          <span class="badge" id="badge-count"></span>
+        </div>
+
+        <!-- Filtres -->
+        <div class="list-filters">
+          <button class="filter-btn active" onclick="renderlayout()">
+            Tout
+          </button>
+          <button class="filter-btn revenu" onclick="renderRevenu()">
+            Revenus
+          </button>
+          <button class="filter-btn" onclick="renderDepense()">Dépenses</button>
+        </div>
+
+        <!-- Transactions (données statiques pour le template) -->
+        <ul class="transaction-list" id="listeTransactions"></ul>
+
+        <!-- État vide (caché par défaut, à afficher via JS quand la liste est vide) -->
+        <!--
+    <div class="empty-state">
+      <span class="empty-icon">📭</span>
+      <p>Aucune transaction pour le moment.<br>Commence par en ajouter une !</p>
+    </div>
+    -->
+      </div>
+    </div>
+
+    <script>
+      let transaction = {
+        description: "",
+        montant: 0,
+        type: "",
+      };
+
+      const descriptionInput = document.querySelector("#description");
+      const montantInput = document.querySelector("#montant");
+      const revenubtn = document.querySelector(".revenu");
+      const depensebtn = document.querySelector(".depense");
+      const typeInput = document.querySelector(".view-type");
+
+      const transactions =
+        JSON.parse(localStorage.getItem("transactions")) || [];
+
+      function typetransac(tipe) {
+        typeInput.value = tipe;
+      }
+
+      function nombretransac() {
+        const list_header = document.querySelector(".list-header");
+
+        const nbre = transactions.length;
+
+        list_header.innerHTML = `
+          <h2>Historique</h2>
+        <span class="badge" id="badge-count">${nbre} transactions</span>
+        `;
+      }
+
+      function solde_actuel() {
+        let solde = 0;
+        for (let i = 0; i < transactions.length; i++) {
+          let transac = transactions[i];
+          solde += Number(transac.montant);
+        }
+        const card_solde = document.querySelector(".card-solde");
+        card_solde.innerHTML = `
+          <div class="card-label">Solde actuel</div>
+          <div class="card-amount" id="solde">${solde} €</div>
+          <span class="card-icon">💳</span>
+        `;
+      }
+
+      function revenu_total() {
+        let solde = 0;
+        for (let i = 0; i < transactions.length; i++) {
+          let transac = transactions[i];
+          console.log(transac);
+          if (transac.type === "revenu") {
+            solde += Number(transac.montant);
+          }
+        }
+        const card_solde = document.querySelector(".card-revenus");
+        card_solde.innerHTML = `
+          <div class="card-label">Total revenus</div>
+          <div class="card-amount" id="solde">+${solde} €</div>
+          <span class="card-icon">📈</span>
+        `;
+      }
+
+      function depense_total() {
+        let solde = 0;
+        for (let i = 0; i < transactions.length; i++) {
+          let transac = transactions[i];
+          if (transac.type === "depense") {
+            solde += Number(transac.montant);
+          }
+        }
+        const card_solde = document.querySelector(".card-depenses");
+        card_solde.innerHTML = `
+          <div class="card-label">Total depenses</div>
+          <div class="card-amount" id="solde">-${solde} €</div>
+          <span class="card-icon">💳</span>
+        `;
+      }
+
+      function renderRevenu() {
+        const transaction_list = document.querySelector(".transaction-list");
+
+        let html = "";
+        for (let i = 0; i < transactions.length; i++) {
+          let transac = transactions[i];
+          if (transac.type === "revenu") {
+            html += `
+            <li class="transaction-item">
+            <div class="t-info">
+              <div class="t-desc">${transac.description}</div>
+            </div>
+            <span class="t-amount revenu">${transac.montant}</span>
+            <button class="t-delete" title="Supprimer" onclick="deletetransac(${i})">✕</button>
+            </li>
+            `;
+          }
+        }
+        transaction_list.innerHTML = html;
+
+        nombretransac();
+        solde_actuel();
+        revenu_total();
+        depense_total();
+      }
+
+      function renderDepense() {
+        const transaction_list = document.querySelector(".transaction-list");
+
+        let html = "";
+        for (let i = 0; i < transactions.length; i++) {
+          let transac = transactions[i];
+          if (transac.type === "depense") {
+            html += `
+            <li class="transaction-item">
+            <div class="t-info">
+              <div class="t-desc">${transac.description}</div>
+            </div>
+            <span class="t-amount revenu">${transac.montant}</span>
+            <button class="t-delete" title="Supprimer" onclick="deletetransac(${i})">✕</button>
+            </li>
+            `;
+          }
+        }
+        transaction_list.innerHTML = html;
+
+        nombretransac();
+        solde_actuel();
+        revenu_total();
+        depense_total();
+      }
+
+      function renderlayout() {
+        const transaction_list = document.querySelector(".transaction-list");
+
+        let html = "";
+        for (let i = 0; i < transactions.length; i++) {
+          let transac = transactions[i];
+          html += `
+          <li class="transaction-item">
+            <div class="t-info">
+              <div class="t-desc">${transac.description}</div>
+            </div>
+            <span class="t-amount revenu">${transac.montant}</span>
+            <button class="t-delete" title="Supprimer" onclick="deletetransac(${i})">✕</button>
+          </li>
+        `;
+        }
+        transaction_list.innerHTML = html;
+
+        nombretransac();
+        solde_actuel();
+        revenu_total();
+        depense_total();
+      }
+
+      function add(event) {
+        event.preventDefault();
+        const description = descriptionInput.value;
+        const montant = montantInput.value;
+        const typevalue = typeInput.value;
+
+        transaction = {
+          description: description,
+          montant: montant,
+          type: typevalue,
+        };
+
+        transactions.push(transaction);
+        localStorage.setItem("transactions", JSON.stringify(transactions));
+
+        descriptionInput.value = "";
+        montantInput.value = "";
+        typeInput.value = "";
+
+        renderlayout();
+      }
+
+      renderlayout();
+
+      function deletetransac(index) {
+        transactions.splice(index, 1);
+        localStorage.setItem("transactions", JSON.stringify(transactions));
+        renderlayout();
+      }
+    </script>
+  </body>
+</html>

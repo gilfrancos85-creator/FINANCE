@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>CoMPTE A REBOUR</title>
+  </head>
+  <body>
+    <input type="text" class="input" oninput="recherche()" />
+    <h1 class="text"></h1>
+
+    <script>
+      function recherche() {
+        const input = document.querySelector(".input");
+        const text = document.querySelector(".text");
+        let valeur;
+        valeur = input.value;
+        text.innerText = valeur;
+      }
+    </script>
+  </body>
+</html>

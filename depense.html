@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Mon Budget Personnel</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <div class="container">
+      <h1>💰 Gestionnaire de Budget</h1>
+
+      <!-- Affichage du solde -->
+      <div class="solde-container">
+        <h2>Solde actuel</h2>
+        <p id="solde" class="solde">0.00 €</p>
+      </div>
+
+      <!-- Formulaire d'ajout -->
+      <div class="form-container">
+        <h3>Ajouter une transaction</h3>
+        <form id="transactionForm">
+          <input
+            type="text"
+            id="description"
+            placeholder="Description"
+            required
+          />
+          <input
+            type="number"
+            id="montant"
+            placeholder="Montant"
+            step="0.01"
+            required
+          />
+
+          <div class="type-buttons">
+            <button type="button" id="revenuBtn" class="type-btn active">
+              Revenu +
+            </button>
+            <button type="button" id="depenseBtn" class="type-btn">
+              Dépense -
+            </button>
+          </div>
+
+          <input type="hidden" id="type" value="revenu" />
+          <button type="submit" class="btn-ajouter">Ajouter</button>
+        </form>
+      </div>
+
+      <!-- Liste des transactions -->
+      <div class="transactions-container">
+        <h3>Historique des transactions</h3>
+        <div id="listeTransactions" class="liste-transactions">
+          <!-- Les transactions apparaîtront ici -->
+        </div>
+      </div>
+    </div>
+
+    <script src="script.js"></script>
+  </body>
+</html>

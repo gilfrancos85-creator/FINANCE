@@ -1,0 +1,232 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+}
+
+body {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  min-height: 100vh;
+  padding: 20px;
+}
+
+.container {
+  max-width: 600px;
+  margin: 0 auto;
+  background: white;
+  border-radius: 15px;
+  padding: 30px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+}
+
+h1 {
+  text-align: center;
+  color: #333;
+  margin-bottom: 30px;
+}
+
+/* Solde */
+.solde-container {
+  text-align: center;
+  background: #f8f9fa;
+  padding: 20px;
+  border-radius: 10px;
+  margin-bottom: 30px;
+}
+
+.solde-container h2 {
+  color: #666;
+  font-size: 1.2rem;
+  margin-bottom: 10px;
+}
+
+.solde {
+  font-size: 2.5rem;
+  font-weight: bold;
+  color: #28a745;
+}
+
+.solde.negatif {
+  color: #dc3545;
+}
+
+/* Formulaire */
+.form-container {
+  background: #f8f9fa;
+  padding: 20px;
+  border-radius: 10px;
+  margin-bottom: 30px;
+}
+
+.form-container h3 {
+  color: #333;
+  margin-bottom: 20px;
+}
+
+#transactionForm {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+input {
+  padding: 12px;
+  border: 2px solid #e0e0e0;
+  border-radius: 8px;
+  font-size: 1rem;
+  transition: border-color 0.3s;
+}
+
+input:focus {
+  outline: none;
+  border-color: #667eea;
+}
+
+.type-buttons {
+  display: flex;
+  gap: 10px;
+}
+
+.type-btn {
+  flex: 1;
+  padding: 12px;
+  border: none;
+  border-radius: 8px;
+  font-size: 1rem;
+  cursor: pointer;
+  transition: all 0.3s;
+}
+
+#revenuBtn {
+  background: #e8f5e9;
+  color: #28a745;
+  border: 2px solid #28a745;
+}
+
+#revenuBtn.active {
+  background: #28a745;
+  color: white;
+}
+
+#depenseBtn {
+  background: #ffebee;
+  color: #dc3545;
+  border: 2px solid #dc3545;
+}
+
+#depenseBtn.active {
+  background: #dc3545;
+  color: white;
+}
+
+.btn-ajouter {
+  background: #667eea;
+  color: white;
+  padding: 12px;
+  border: none;
+  border-radius: 8px;
+  font-size: 1rem;
+  cursor: pointer;
+  transition: background 0.3s;
+}
+
+.btn-ajouter:hover {
+  background: #5a67d8;
+}
+
+/* Liste des transactions */
+.transactions-container {
+  background: #f8f9fa;
+  padding: 20px;
+  border-radius: 10px;
+}
+
+.transactions-container h3 {
+  color: #333;
+  margin-bottom: 20px;
+}
+
+.liste-transactions {
+  max-height: 300px;
+  overflow-y: auto;
+}
+
+.transaction-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 15px;
+  background: white;
+  border-radius: 8px;
+  margin-bottom: 10px;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+  animation: slideIn 0.3s ease;
+}
+
+@keyframes slideIn {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.transaction-info {
+  flex: 1;
+}
+
+.transaction-description {
+  font-weight: bold;
+  color: #333;
+  margin-bottom: 5px;
+}
+
+.transaction-date {
+  font-size: 0.8rem;
+  color: #999;
+}
+
+.transaction-montant {
+  font-weight: bold;
+  font-size: 1.1rem;
+  margin-right: 15px;
+}
+
+.montant-positif {
+  color: #28a745;
+}
+
+.montant-negatif {
+  color: #dc3545;
+}
+
+.btn-supprimer {
+  background: #dc3545;
+  color: white;
+  border: none;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  cursor: pointer;
+  font-size: 1.2rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.3s;
+}
+
+.btn-supprimer:hover {
+  background: #c82333;
+}
+
+/* Message quand aucune transaction */
+.empty-message {
+  text-align: center;
+  color: #999;
+  padding: 20px;
+  font-style: italic;
+}
